@@ -1,0 +1,19 @@
+groups:
+  - name: unit-converter
+    rules:
+      - alert: AppDown
+        expr: up{job="unit-converter"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: The unit converter is not reachable
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[1m]))
+            / sum(rate(http_requests_total[1m])) > 0.05
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 5% of requests return a server error
